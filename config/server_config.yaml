@@ -1,0 +1,20 @@
+server:
+  host: 0.0.0.0
+  agent_port: 5000
+  web_port: 8080
+  secret_key: "SuperSecretNIDS2025"
+
+network:
+  interface: eth0
+
+detection:
+  port_scan_threshold: 15
+  icmp_flood_threshold: 60
+  xmas_scan: true
+  land_attack: true
+
+# Configuration pour le module ML (optionnel)
+ml:
+  enabled: false        # mettre true pour activer la détection ML
+  model_path: "../models/model.pkl"
+  threshold: 0.5        # probabilité d'alerte (0..1)

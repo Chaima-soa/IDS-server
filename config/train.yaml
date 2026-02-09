@@ -1,0 +1,24 @@
+# Configuration pour l'entraînement du modèle ML
+# Par défaut: classification binaire (normal / intrusion) sur données tabulaires.
+
+data:
+  # chemin vers un CSV ou un répertoire contenant des CSV
+  path: "logs/features.csv"
+  label_column: "label"
+  test_size: 0.2
+  random_state: 42
+
+model:
+  type: "random_forest"   # random_forest | xgboost | logistic
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+
+training:
+  cv: 5
+  scoring: "f1"
+
+output:
+  model_dir: "models"
+  model_name: "model.pkl"
+  metrics_file: "logs/metrics.json"

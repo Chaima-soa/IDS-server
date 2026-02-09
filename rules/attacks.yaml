@@ -1,0 +1,127 @@
+# rules/attacks.yaml
+# 10 example attack signatures in YAML format
+# Adapt fields to the target engine (Suricata/Snort or custom parser)
+
+rules:
+  - id: 1000001
+    name: "XMAS Scan"
+    description: "TCP XMAS scan detected (flags FPU)"
+    protocol: "tcp"
+    src: "any"
+    src_port: "any"
+    dst: "any"
+    dst_port: "any"
+    match:
+      flags: "FPU"
+    sid: 1000001
+    rev: 1
+    severity: "medium"
+
+  - id: 1000002
+    name: "ICMP Echo Request Flood"
+    description: "Possible ICMP flood (many echo requests in short time)"
+    protocol: "icmp"
+    src: "any"
+    src_port: "any"
+    dst: "any"
+    dst_port: "any"
+    match:
+      icmp_type: 8
+      detection_filter: "track by_src, count 20, seconds 3"
+    sid: 1000002
+    rev: 1
+    severity: "high"
+
+  - id: 1000003
+    name: "SQL Injection in URI"
+    description: "SQL injection attempt (UNION SELECT) in HTTP URI"
+    protocol: "tcp"
+    dst_port: 80
+    match:
+      flow: "to_server, established"
+      http_uri_regex: "(?i)union\\s+select"
+    sid: 1000003
+    rev: 1
+    severity: "high"
+
+  - id: 1000004
+    name: "Cross-Site Scripting (XSS)"
+    description: "XSS attempt: '<script' in URI or body"
+    protocol: "tcp"
+    dst_port: 80
+    match:
+      flow: "to_server, established"
+      http_uri_contains: "<script"
+      http_body_contains: "<script"
+    sid: 1000004
+    rev: 1
+    severity: "high"
+
+  - id: 1000005
+    name: "Suspicious Scanner User-Agent"
+    description: "Scanner User-Agent strings (sqlmap, nikto, acunetix, nessus)"
+    protocol: "tcp"
+    dst_port: 80
+    match:
+      http_header_regex: "(?i)User-Agent:\s*.*(sqlmap|nikto|acunetix|nessus)"
+    sid: 1000005
+    rev: 1
+    severity: "medium"
+
+  - id: 1000006
+    name: "FTP Login Failure"
+    description: "FTP server responded with login failure (possible brute-force)"
+    protocol: "tcp"
+    src: "any"
+    dst_port: 21
+    match:
+      flow: "established, from_server"
+      content: ["530", "Login incorrect"]
+    sid: 1000006
+    rev: 1
+    severity: "medium"
+
+  - id: 1000007
+    name: "DNS Amplification Candidate"
+    description: "Large UDP packet to port 53 (possible amplification)"
+    protocol: "udp"
+    dst_port: 53
+    match:
+      dsize: ">200"
+    sid: 1000007
+    rev: 1
+    severity: "medium"
+
+  - id: 1000008
+    name: "phpMyAdmin Access Attempt"
+    description: "Access attempt to phpMyAdmin web interface"
+    protocol: "tcp"
+    dst_port: 80
+    match:
+      http_uri_contains: "phpMyAdmin"
+    sid: 1000008
+    rev: 1
+    severity: "medium"
+
+  - id: 1000009
+    name: "Windows Executable Download"
+    description: "HTTP response contains a link to a .exe (possible malware delivery)"
+    protocol: "tcp"
+    dst_port: 80
+    match:
+      flow: "to_client, established"
+      http_uri_regex: "(?i)\\.exe(\\?|$)"
+    sid: 1000009
+    rev: 1
+    severity: "high"
+
+  - id: 1000010
+    name: "/etc/passwd Access Attempt"
+    description: "Attempt to access /etc/passwd in URI (local file disclosure probe)"
+    protocol: "tcp"
+    dst_port: 80
+    match:
+      http_uri_contains: "/etc/passwd"
+    sid: 1000010
+    rev: 1
+    severity: "high"
